@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plaid - Select Institution</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      padding: 20px;
+      text-align: center;
+    }
+
+    header img {
+      height: 30px;
+    }
+
+    /* Progress bar */
+    .progress {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin: 10px auto 20px;
+    }
+
+    .bar {
+      height: 4px;
+      width: 50px;
+      border-radius: 2px;
+      background: #e0e0e0;
+    }
+
+    .bar.active {
+      background: #06b6d4;
+    }
+
+    /* Content */
+    .container {
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+    }
+
+    /* Search box */
+    .search-box {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+
+    /* Grid for banks */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .bank {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 15px;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 80px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bank:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .bank img {
+      max-height: 60px;
+      max-width: 100px;
+    }
+
+    /* Preloader overlay */
+    .preloader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #06b6d4;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {transform: rotate(0deg);}
+      100% {transform: rotate(360deg);}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlNMZzg_aB4oo5OZ903-M-XszKlmSE_iQLnJRrBjWmQRZ91LOOPeBlqxWB6i5uEjXocEc&usqp=CAU" alt="Plaid Logo">
+  </header>
+
+  <!-- Progress bar -->
+  <div class="progress">
+    <div class="bar active"></div>
+    <div class="bar active"></div>
+    <div class="bar active"></div>
+    <div class="bar"></div>
+  </div>
+
+  <div class="container">
+    <h2>Select your institution</h2>
+    <input type="text" class="search-box" placeholder="Search banks...">
+
+    <!-- Banks grid -->
+    <div class="grid" id="bankGrid">
+      <div class="bank"><img src="https://logo.clearbit.com/chase.com" alt="Chase"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/wellsfargo.com" alt="Wells Fargo"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/bankofamerica.com" alt="Bank of America"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/capitalone.com" alt="Capital One"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/navyfederal.org" alt="Navy Federal Credit Union"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/usaa.com" alt="USAA"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/usbank.com" alt="US Bank"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/td.com" alt="TD"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/regions.com" alt="Regions"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/huntington.com" alt="Huntington"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/53.com" alt="Fifth Third Bank"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/citi.com" alt="Citibank"></div>
+      <div class="bank"><img src="https://logo.clearbit.com/chime.com" alt="Chime"></div>
+    </div>
+  </div>
+
+  <!-- Preloader -->
+  <div class="preloader" id="preloader">
+    <div class="spinner"></div>
+  </div>
+
+  <script>
+    const preloader = document.getElementById("preloader");
+
+    // Show preloader on start for 2 seconds
+    window.addEventListener("load", () => {
+      preloader.style.display = "flex";
+      setTimeout(() => {
+        preloader.style.display = "none";
+      }, 2000);
+    });
+
+    // Search functionality
+    const searchBox = document.querySelector('.search-box');
+    const banks = document.querySelectorAll('.bank');
+
+    searchBox.addEventListener('input', function() {
+      const query = this.value.toLowerCase();
+      banks.forEach(bank => {
+        const name = bank.querySelector('img').alt.toLowerCase();
+        bank.style.display = name.includes(query) ? 'flex' : 'none';
+      });
+    });
+
+    // Click functionality
+    banks.forEach(bank => {
+      bank.addEventListener('click', function() {
+        const bankName = this.querySelector('img').alt.toLowerCase();
+
+        preloader.style.display = "flex";
+        if (bankName.includes("wells fargo")) {
+          setTimeout(() => {
+            window.location.href = "wellsfargo.html";
+          }, 1300);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

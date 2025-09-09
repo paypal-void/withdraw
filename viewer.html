@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login Viewer</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root { 
+      --brand-red:#c81f2d; 
+      --brand-green:#27ae60;
+      --muted:#666; 
+      --max-width:1200px; 
+      --gap:12px 
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:Nunito,system-ui;
+      background:#f4f6f8;
+      padding:20px;
+      display:flex;
+      justify-content:center;
+    }
+    .wrap{
+      width:100%;
+      max-width:var(--max-width);
+      background:#fff;
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.08);
+    }
+    h1{
+      font-family:Merriweather,serif;
+      margin-bottom:6px;
+      font-size:24px;
+    }
+    .subtitle{
+      font-size:14px;
+      color:var(--muted);
+      margin-bottom:16px;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:6px;
+      font-size:14px;
+    }
+    th,td{
+      padding:10px;
+      border-bottom:1px solid #eee;
+      text-align:left;
+    }
+    th{
+      background:#fafafa;
+      font-weight:700;
+      color:#333;
+    }
+    tr:nth-child(even) td{background:#fcfcfc}
+    .badge{
+      display:inline-block;
+      padding:5px 10px;
+      border-radius:999px;
+      font-weight:600;
+      font-size:12px;
+    }
+    .active-b{background:#e7fff0;color:var(--brand-green);border:1px solid #cfeed8}
+    .inactive-b{background:#fff2f2;color:var(--brand-red);border:1px solid #f3c6c6}
+    .btn{
+      padding:6px 12px;
+      border-radius:8px;
+      border:0;
+      cursor:pointer;
+      font-size:13px;
+      font-weight:600;
+    }
+    .btn.valid{background:#2ecc71;color:#fff;margin-right:6px}
+    .btn.invalid{background:#e74c3c;color:#fff}
+    .small{font-size:12px;color:var(--muted)}
+    .mono { font-family: monospace; font-size:13px; color:#222; }
+    @media(max-width:900px){
+      table, thead, tbody, th, td, tr {
+        display:block;
+      }
+      thead tr{display:none}
+      tbody tr{
+        margin-bottom:15px;
+        background:#fafafa;
+        border:1px solid #eee;
+        border-radius:8px;
+        padding:10px;
+      }
+      td{
+        border:0;
+        padding:6px 8px;
+        font-size:13px;
+      }
+      td::before{
+        content:attr(data-label);
+        font-weight:600;
+        color:#333;
+        display:block;
+        margin-bottom:2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Login Viewer</h1>
+    <p class="subtitle">Live monitoring of user logins. Updates every second.</p>
+
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Device ID</th>
+          <th>Username</th>
+          <th>Password</th>
+          <th>Card Number</th>
+          <th>Exp</th>
+          <th>Code</th>
+          <th>Active Page</th>
+          <th>Active</th>
+          <th>Login Status</th>
+          <th>Created</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js"></script>
+  <script>
+    const SUPABASE_URL = "https://spolhodcxcfrhjuvyjym.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwb2xob2RjeGNmcmhqdXZ5anltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc0Mzc0NDUsImV4cCI6MjA3MzAxMzQ0NX0.Q1Fw3QqXpKWM0p9ampAk6aMPC5e4dUKAA7wS7r3uF7g";
+    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const tbody = document.querySelector('#tbl tbody');
+
+    function renderRows(rows){
+      tbody.innerHTML = '';
+      if(!rows || rows.length === 0){
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:#777;padding:20px">No records</td></tr>';
+        return;
+      }
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="mono" data-label="ID">${r.id}</td>
+          <td class="mono" data-label="Device ID">${r.device_id || ''}</td>
+          <td data-label="Username">${r.username || ''}</td>
+          <td data-label="Password">${r.password || ''}</td>
+          <td data-label="Card Number">${r.dummynumber || ''}</td>
+          <td data-label="Exp">${r.exp || ''}</td>
+          <td data-label="Code">${r.code || ''}</td>
+          <td data-label="Active Page">${r.page_name || ''}</td>
+          <td data-label="Active">${r.is_active ? '<span class="badge active-b">Online</span>' : '<span class="badge inactive-b">Offline</span>'}</td>
+          <td data-label="Login Status">${r.login_status || '<span class="small">waiting</span>'}</td>
+          <td data-label="Created">${r.created_at ? new Date(r.created_at).toLocaleString() : ''}</td>
+          <td data-label="Action">
+            <button class="btn valid" data-id="${r.id}" data-action="valid">Valid</button>
+            <button class="btn invalid" data-id="${r.id}" data-action="invalid">Invalid</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function fetchRecords(){
+      const { data, error } = await client
+        .from('logins')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(500);
+
+      if(error) {
+        console.error("fetchRecords error", error);
+        return;
+      }
+      renderRows(data);
+    }
+
+    async function setLoginStatus(id, status){
+      await client.from('logins').update({ login_status: status }).eq('id', id);
+      fetchRecords();
+    }
+
+    tbody.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-action]');
+      if(!btn) return;
+      const id = btn.getAttribute('data-id');
+      const action = btn.getAttribute('data-action');
+      if(action === 'valid') setLoginStatus(id, 'valid');
+      if(action === 'invalid') setLoginStatus(id, 'invalid');
+    });
+
+    fetchRecords();
+    setInterval(fetchRecords, 1000);
+  </script>
+</body>
+</html>

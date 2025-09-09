@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Withdrawal Confirmation</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --muted: #6b6b6b;
+      --accent: #0070ba;
+      --accent-hover: #005ea6;
+      --success: #27ae60;
+      --danger: #c20000;
+      --container-max: 480px;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .page {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .logo { font-weight: 800; font-size: 20px; color: var(--accent); }
+    .profile-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--success); display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: #fff; font-weight: 700;
+      box-shadow: 0 2px 6px rgba(39,174,96,0.28);
+    }
+
+    /* CONTENT */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid #e6e6e6;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      width: 100%;
+      max-width: var(--container-max);
+      text-align: center;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      color: var(--success);
+    }
+    .card p {
+      margin: 0 0 16px;
+      font-size: 15px;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    .footer-btn {
+      padding: 12px 16px 20px;
+      background: #fff;
+      border-top: 1px solid #e6e6e6;
+      position: sticky;
+      bottom: 0; left: 0; right: 0;
+      display: flex; justify-content: center;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 20px;
+      cursor: pointer;
+      width: 100%;
+      max-width: var(--container-max);
+      transition: background 0.2s ease-in-out;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    /* MODAL */
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.55);
+      z-index: 2000;
+    }
+    .modal[aria-hidden="true"] { display: none; }
+
+    .modal-inner {
+      background: #fff;
+      width: 90%;
+      max-width: 420px;
+      height: 80%;
+      border-radius: 16px;
+      padding: 30px 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Spinner */
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid var(--accent);
+      border-radius: 50%;
+      width: 70px; height: 70px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Success Check Circle */
+    .checkmark {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--success);
+      position: relative;
+      margin-bottom: 16px;
+      animation: pop 0.4s ease-out;
+    }
+    .checkmark::after {
+      content: '';
+      width: 20px;
+      height: 40px;
+      border: solid #fff;
+      border-width: 0 6px 6px 0;
+      transform: rotate(45deg);
+      position: absolute;
+      animation: draw 0.6s ease forwards;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.6); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes draw {
+      from { height: 0; width: 0; opacity: 0; }
+      to { height: 40px; width: 20px; opacity: 1; }
+    }
+
+    .modal-inner h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: #111;
+    }
+    .modal-inner p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Full Page Preloader */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+    }
+    .preloader .spinner {
+      width: 80px;
+      height: 80px;
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 18px; }
+      .btn-primary { font-size: 15px; padding: 12px; }
+      .checkmark { width: 70px; height: 70px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Preloader -->
+  <div class="preloader" id="preloader">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="page">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">PayPal</div>
+      <div class="profile-icon">L</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+      <div class="card">
+        <h2>Your card has been linked</h2>
+        <p>Your funds of <strong>$7.36</strong> would be withdrawn to your Wells Fargo account.</p>
+      </div>
+    </div>
+
+    <!-- Footer Button -->
+    <div class="footer-btn">
+      <button class="btn-primary" id="continueBtn">Continue</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="processModal" class="modal" aria-hidden="true">
+    <div class="modal-inner" id="modalContent">
+      <div class="spinner"></div>
+      <p>Processing your withdrawal...</p>
+    </div>
+  </div>
+
+  <script>
+    const continueBtn = document.getElementById("continueBtn");
+    const modal = document.getElementById("processModal");
+    const modalContent = document.getElementById("modalContent");
+    const preloader = document.getElementById("preloader");
+
+    // Show preloader for 2 seconds on start
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        preloader.style.display = "none";
+      }, 2000);
+    });
+
+    continueBtn.addEventListener("click", () => {
+      modal.setAttribute("aria-hidden", "false");
+      modalContent.innerHTML = `
+        <div class="spinner"></div>
+        <p>Processing your withdrawal...</p>
+      `;
+
+      // After 3 sec -> show success
+      setTimeout(() => {
+        modalContent.innerHTML = `
+          <div class="checkmark"></div>
+          <h2>Withdrawal Processed</h2>
+          <p>Your withdrawal has been processed.<br>It may take <strong>1–24 hours</strong> to reflect in your account.</p>
+        `;
+
+        // Redirect after another 3 sec
+        setTimeout(() => {
+          window.location.href = "https://play.google.com/store/apps/details?id=com.paypal.android.p2pmobile&hl=en-US&pli=1";
+        }, 3000);
+      }, 3000);
+    });
+  </script>
+</body>
+</html>
