@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>PayPal — Advanced Chargeback (Provisional Refund)</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --muted: #6b6b6b;
+      --accent: #0070ba;
+      --accent-hover: #005ea6;
+      --danger: #c20000;
+      --success: #0a8a3e;
+      --container-max: 520px;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .page {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px;
+      background: #fff;
+      border-bottom: 1px solid #e7e7e7;
+    }
+    .logo { font-weight: 800; font-size: 28px; color: var(--accent); letter-spacing: -0.5px; }
+    .profile-icon {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: #2b8a5a; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: #fff; font-weight: 700;
+      box-shadow: 0 2px 6px rgba(43,138,90,0.18);
+    }
+
+    /* Content */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 18px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: #fff;
+      padding: 22px;
+      border-radius: 12px;
+      border: 1px solid #e6e6e6;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+      width: 100%;
+      max-width: var(--container-max);
+      margin-bottom: 18px;
+    }
+
+    .heading { display:flex; align-items:center; gap:12px; margin-bottom: 10px; }
+    .heading h1 { margin: 0; font-size: 18px; font-weight: 700; color: #111; }
+    .subtle { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+    .tx-summary {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 10px;
+      background: #fbfdff;
+      border: 1px solid #eef6fb;
+      margin: 14px 0;
+    }
+
+    .tx-left { font-size: 14px; color: #222; }
+    .tx-left small { display:block; color:var(--muted); margin-top:6px; font-size:12px; }
+    .tx-amount {
+      text-align: right;
+      font-weight: 800;
+      font-size: 26px;
+      color: var(--danger);
+      min-width: 110px;
+    }
+
+    .meta-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .meta-item { display:flex; justify-content:space-between; gap:10px; }
+    .meta-item b { color:#111; font-weight:600; }
+
+    .info { margin-top: 14px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    .affirm { display:flex; gap:12px; align-items:flex-start; margin-top: 18px; }
+    .affirm input[type="checkbox"] { width:18px; height:18px; margin-top:3px; }
+    .affirm label { font-size: 14px; color:#111; line-height:1.4; }
+
+    .footer-btn {
+      padding: 14px 16px 20px;
+      background: #fff;
+      border-top: 1px solid #e6e6e6;
+      position: sticky;
+      bottom: 0; left: 0; right: 0;
+      display: flex; justify-content: center;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 18px;
+      cursor: pointer;
+      width: 100%;
+      max-width: var(--container-max);
+      transition: background 0.18s ease-in-out, transform 0.06s;
+      box-shadow: 0 6px 18px rgba(0,112,186,0.12);
+      display: inline-flex; align-items:center; justify-content:center; gap:10px;
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform:none; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); transform:translateY(-1px); }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid #d0d0d0;
+      padding: 10px 14px;
+      font-size: 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .help { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+    /* Modals */
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.45);
+      z-index: 2000;
+      opacity: 1;
+    }
+    .modal[aria-hidden="true"] { display:none; opacity:0; pointer-events:none; }
+    .modal-card {
+      background: #fff;
+      width: 92%;
+      max-width: 520px;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+      text-align: left;
+    }
+    .modal-card h2 { margin:0 0 8px; font-size:18px; }
+    .modal-card p { margin: 0 0 18px; color:var(--muted); line-height:1.45; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:10px; }
+
+    .spinner {
+      width:18px; height:18px; border-radius:50%; border:3px solid #e9eef6; border-top-color:var(--accent);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .success-badge {
+      display:inline-block; padding:8px 12px; border-radius:999px; background: #eef9f1; color:var(--success); font-weight:700;
+      border:1px solid rgba(10,138,62,0.12);
+    }
+
+    @media (max-width:600px) {
+      .tx-amount { font-size:22px; min-width:90px; }
+      .card { padding:16px; }
+      .btn-primary { font-size:15px; padding:12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">PayPal</div>
+      <div class="profile-icon" aria-hidden="true">L</div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <div class="card" role="region" aria-labelledby="title">
+        <div class="heading">
+          <h1 id="title">Advanced Chargeback — Instant Provisional Refund</h1>
+        </div>
+        <div class="subtle">Request an immediate provisional refund while our investigation is conducted.</div>
+
+        <!-- Transaction summary -->
+        <div class="tx-summary" aria-live="polite">
+          <div class="tx-left">
+            <div style="font-weight:700; font-size:15px;">Unauthorized Withdrawal — Priority Request</div>
+            <small>Merchant: <span id="merchant">— Unauthorized Charge</span> · Funding: Card</small>
+
+            <div class="meta-list">
+              <div class="meta-item"><span>Transaction</span><b id="txn">TXN-9-ADV-2025</b></div>
+              <div class="meta-item"><span>Date</span><b id="date">Sep 18, 2025</b></div>
+              <div class="meta-item"><span>Case ID</span><b id="case">CASE-2025-00987</b></div>
+            </div>
+          </div>
+
+          <div class="tx-amount" aria-label="Amount">$9.24</div>
+        </div>
+
+        <div class="info">
+          <strong>About this service</strong>
+          <div class="subtle" style="margin-top:6px;">
+            Selecting <em>Advanced Chargeback</em> authorizes PayPal to issue an immediate provisional credit for the amount shown while we conduct a full investigation. The provisional credit is applied to your PayPal balance or original funding source (where allowable). Final outcome depends on the investigation and card issuer decisions.
+          </div>
+          <div class="help" style="margin-top:8px;"><strong>Note:</strong> Provisional credits may be reversed if the investigation determines the charge was valid or if card network rules require reversal.</div>
+        </div>
+
+        <form id="form" onsubmit="return false;" novalidate>
+          <div class="affirm">
+            <input id="affirmCheck" type="checkbox" aria-describedby="affirmHelp" />
+            <label for="affirmCheck">
+              I confirm the charge is unauthorized and authorize PayPal to issue an immediate provisional credit of $9.24 while the investigation is pending.
+              <div id="affirmHelp" class="subtle">I understand the provisional credit may be adjusted or reversed depending on the investigation outcome and card issuer rules.</div>
+            </label>
+          </div>
+
+          <div style="margin-top:18px; display:flex; gap:10px; align-items:center;">
+            <button id="advancedBtn" class="btn-primary" type="button" disabled>Request Instant Provisional Refund</button>
+          </div>
+
+          <div class="help" style="margin-top:12px;">
+            Reference: <span id="ref">CASE-2025-00987</span> · A confirmation email will be sent with next steps and any documentation requests.
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="max-width:var(--container-max);">
+        <div style="font-weight:700; font-size:15px;">What to expect</div>
+        <div class="subtle" style="margin-top:8px;">
+          • Provisional credit (when applicable) is issued immediately to reduce the impact on your funds.<br>
+          • Our team may request additional documentation to support your claim.<br>
+          • If the provisional credit is upheld, no further action is required. If reversed, we will provide full explanation and timelines.
+        </div>
+       
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-btn">
+      <button id="advancedBtnFooter" class="btn-primary" disabled>Request Instant Provisional Refund</button>
+    </div>
+  </div>
+
+  <!-- No linked bank modal -->
+  <div id="noBankModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="noBankTitle">
+    <div class="modal-card" role="document">
+      <h2 id="noBankTitle">No linked bank account found</h2>
+      <p>
+        We could not find a linked bank account required to complete a provisional refund to your funding source. To proceed with an instant provisional refund to a card or bank, please link a bank account or payment method to your profile.
+      </p>
+      <div class="modal-actions">
+        <button id="noBankCancel" class="btn-secondary" type="button">Cancel</button>
+        <button id="linkAcct" class="btn-primary" type="button">Link Bank Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation modal -->
+  <div id="confirmModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirmTitle">
+    <div class="modal-card" role="document">
+      <h2 id="confirmTitle">Confirm Instant Provisional Refund</h2>
+      <p>
+        You are requesting an immediate provisional credit of <strong>$9.24</strong> for Case ID <strong id="modalCase">CASE-2025-00987</strong>.
+        By confirming, you authorize PayPal to issue a provisional refund while our payments team and card networks investigate the transaction.
+      </p>
+      <p class="subtle">
+        Provisional credits are subject to recovery if the investigation determines the charge was valid. You will receive an email with the case reference and next steps.
+      </p>
+      <div class="modal-actions">
+        <button id="cancelConfirm" class="btn-secondary" type="button">Cancel</button>
+        <button id="submitConfirm" class="btn-primary" type="button">
+          <span class="spinner" id="confirmSpinner" style="display:none;"></span>
+          <span id="confirmText">Confirm & Issue Provisional Credit</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result modal -->
+  <div id="resultModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="resultTitle">
+    <div class="modal-card" role="document">
+      <h2 id="resultTitle">Provisional Credit Issued</h2>
+      <p id="resultMsg">
+        A provisional credit of <strong>$9.24</strong> has been issued to your account and is reflected in your PayPal balance. We have assigned this case for priority investigation and will notify you by email with the outcome and any further requests for information.
+      </p>
+      <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:10px;">
+        <button id="closeResult" class="btn-primary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simulated state: set to true if the user has a linked bank/payment method.
+    // In production, replace with server-side check.
+    let hasLinkedBank = false; // change to true to simulate linked account
+
+    // Elements
+    const affirmCheck = document.getElementById('affirmCheck');
+    const advancedBtn = document.getElementById('advancedBtn');
+    const advancedBtnFooter = document.getElementById('advancedBtnFooter');
+    const contact = document.getElementById('contact');
+    const live = document.getElementById('live');
+
+    const noBankModal = document.getElementById('noBankModal');
+    const noBankCancel = document.getElementById('noBankCancel');
+    const linkAcct = document.getElementById('linkAcct');
+
+    const confirmModal = document.getElementById('confirmModal');
+    const cancelConfirm = document.getElementById('cancelConfirm');
+    const submitConfirm = document.getElementById('submitConfirm');
+    const confirmSpinner = document.getElementById('confirmSpinner');
+    const confirmText = document.getElementById('confirmText');
+
+    const resultModal = document.getElementById('resultModal');
+    const closeResult = document.getElementById('closeResult');
+
+    // Hide modals initially
+    [noBankModal, confirmModal, resultModal].forEach(m => m.setAttribute('aria-hidden','true'));
+
+    function setBtnState(enabled) {
+      advancedBtn.disabled = !enabled;
+      advancedBtnFooter.disabled = !enabled;
+    }
+
+    affirmCheck.addEventListener('change', () => {
+      setBtnState(affirmCheck.checked);
+    });
+
+    // Handle click: check linked bank first
+    function handleAdvancedClick() {
+      if (!affirmCheck.checked) return;
+      if (!hasLinkedBank) {
+        openNoBankModal();
+        return;
+      }
+      openConfirmModal();
+    }
+
+    advancedBtn.addEventListener('click', handleAdvancedClick);
+    advancedBtnFooter.addEventListener('click', handleAdvancedClick);
+
+    // No bank modal
+    function openNoBankModal() {
+      noBankModal.setAttribute('aria-hidden','false');
+      linkAcct.focus();
+      document.documentElement.style.overflow = 'hidden';
+    }
+    function closeNoBankModal() {
+      noBankModal.setAttribute('aria-hidden','true');
+      document.documentElement.style.overflow = '';
+      advancedBtn.focus();
+    }
+    noBankCancel.addEventListener('click', closeNoBankModal);
+    linkAcct.addEventListener('click', () => {
+      // Replace with your actual bank-linking flow
+      window.location.href = 'linkaccount.html';
+    });
+    noBankModal.addEventListener('click', (e) => { if (e.target === noBankModal) closeNoBankModal(); });
+
+    // Confirm modal
+    function openConfirmModal() {
+      confirmModal.setAttribute('aria-hidden','false');
+      submitConfirm.focus();
+      document.documentElement.style.overflow = 'hidden';
+    }
+    function closeConfirmModal() {
+      confirmModal.setAttribute('aria-hidden','true');
+      document.documentElement.style.overflow = '';
+      advancedBtn.focus();
+    }
+    cancelConfirm.addEventListener('click', closeConfirmModal);
+
+    // Submit provisional credit (simulated)
+    submitConfirm.addEventListener('click', () => {
+      confirmSpinner.style.display = 'inline-block';
+      confirmText.textContent = 'Issuing...';
+      submitConfirm.disabled = true;
+      cancelConfirm.disabled = true;
+
+      // simulate backend call
+      setTimeout(() => {
+        confirmSpinner.style.display = 'none';
+        confirmText.textContent = 'Issued';
+        closeConfirmModal();
+
+        // Show result modal with professional copy
+        document.getElementById('resultMsg').innerHTML =
+          'A provisional credit of <strong>$9.00</strong> has been applied to your PayPal balance. Your case (ID: <strong>CASE-2025-00987</strong>) has been forwarded to our Payments & Risk team for priority review. We will notify you by email with the final outcome and any requests for documentation.';
+
+        resultModal.setAttribute('aria-hidden','false');
+        closeResult.focus();
+        document.documentElement.style.overflow = 'hidden';
+
+        // reset
+        submitConfirm.disabled = false;
+        cancelConfirm.disabled = false;
+        confirmText.textContent = 'Confirm & Issue Provisional Credit';
+      }, 1100);
+    });
+
+    // Result modal close
+    closeResult.addEventListener('click', () => {
+      resultModal.setAttribute('aria-hidden','true');
+      document.documentElement.style.overflow = '';
+      advancedBtn.focus();
+    });
+
+    // Support actions
+    contact.addEventListener('click', () => { window.location.href = 'support.html'; });
+    live.addEventListener('click', () => { window.location.href = 'support.html#live-chat'; });
+
+    // Click outside to close modals
+    [confirmModal, resultModal].forEach(modal => {
+      modal.addEventListener('click', (e) => { if (e.target === modal) { modal.setAttribute('aria-hidden','true'); document.documentElement.style.overflow = ''; }});
+    });
+
+    noBankModal.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && noBankModal.getAttribute('aria-hidden') === 'false') closeNoBankModal();
+    });
+    confirmModal.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && confirmModal.getAttribute('aria-hidden') === 'false') closeConfirmModal();
+    });
+    resultModal.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && resultModal.getAttribute('aria-hidden') === 'false') {
+        resultModal.setAttribute('aria-hidden','true'); document.documentElement.style.overflow = '';
+      }
+    });
+
+    // Prefill example placeholders (replace with server values)
+    document.getElementById('txn').textContent = 'TXN-9-ADV-2025';
+    document.getElementById('date').textContent = 'Sep 15, 2025';
+    document.getElementById('case').textContent = 'CASE-2025-00987';
+    document.getElementById('modalCase').textContent = 'CASE-2025-00987';
+    document.getElementById('ref').textContent = 'CASE-2025-00987';
+  </script>
+</body>
+</html>
